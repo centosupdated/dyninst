@@ -2,7 +2,7 @@ Summary: An API for Run-time Code Generation
 License: LGPLv2+
 Name: dyninst
 Group: Development/Libraries
-Release: 2%{?dist}
+Release: 6%{?dist}
 URL: http://www.dyninst.org
 Version: 8.1.2
 Exclusiveos: linux
@@ -23,6 +23,9 @@ Source1: %{name}-docs-8.1.1.tar.gz
 Patch1: dyninst-rpm-build-flags.patch
 Patch2: dyninst-install-testsuite.patch
 Patch3: dyninst-rhbz1007500.patch
+Patch4: dyninst-8.1-postponed-syscall.patch.xz
+Patch5: dyninst-8.1-findMain.patch
+Patch6: dyninst-8.1.2-testsuite-opt.patch
 BuildRequires: libdwarf-devel >= 20111030
 BuildRequires: elfutils-libelf-devel
 BuildRequires: boost-devel
@@ -87,6 +90,9 @@ pushd dyninst
 %patch1 -p1 -b .buildflags
 %patch2 -p1 -b .testsuite
 %patch3 -p1 -b .rhbz1007500
+%patch4 -p1 -b .postponed-syscall
+%patch5 -p1 -b .findMain
+%patch6 -p1 -b .testsuite-opt
 popd
 
 %build
@@ -156,6 +162,19 @@ chmod 644 %{buildroot}%{_libdir}/dyninst/testsuite/*
 %attr(755,root,root) %{_libdir}/dyninst/testsuite/*
 
 %changelog
+* Mon Feb 10 2014 Josh Stone <jistone@redhat.com> 8.1.2-6
+- rhbz1063447: squash testsuite g++ optimization
+- rhbz1030969: backported additional patch to silence new warnings
+
+* Thu Jan 16 2014 Josh Stone <jistone@redhat.com> 8.1.2-5
+- rhbz1030969: backported upstream patches for image::findMain
+
+* Tue Jan 07 2014 Josh Stone <jistone@redhat.com> 8.1.2-4
+- rhbz1040652: backported upstream patches for mid-syscall PTRACE_EVENTs
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 8.1.2-3
+- Mass rebuild 2013-12-27
+
 * Fri Oct 25 2013 Josh Stone <jistone@redhat.com> 8.1.2-2
 - rhbz1007500: Fix DYNINST_index_lock state and ppc64 writeFunctionPtr
 
