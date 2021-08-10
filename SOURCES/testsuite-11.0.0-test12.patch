@@ -1,5 +1,5 @@
---- dyninst-11.0.0/testsuite-11.0.0/CMakeLists.txt
-+++ dyninst-11.0.0/testsuite-11.0.0/CMakeLists.txt
+--- testsuite-11.0.0/CMakeLists.txt
++++ testsuite-11.0.0/CMakeLists.txt
 @@ -341,5 +341,10 @@
    add_library(Test12 SHARED src/dyninst/libTest12.c)
    add_library(dyninstAPI_RT SHARED IMPORTED)

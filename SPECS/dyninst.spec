@@ -2,7 +2,7 @@ Summary: An API for Run-time Code Generation
 License: LGPLv2+
 Name: dyninst
 Group: Development/Libraries
-Release: 1%{?dist}
+Release: 3%{?dist}
 URL: http://www.dyninst.org
 Version: 11.0.0
 ExclusiveArch: %{ix86} x86_64 ppc64le aarch64
@@ -14,6 +14,7 @@ Patch1: testsuite-11.0.0-test12.patch
 Patch2: testsuite-11.0.0-386.patch
 Patch3: dyninst-11.0.0-dwarf.patch
 Patch4: dyninst-11.0.0-tbb.patch
+Patch5: dyninst-11.0.0-nullbuf.patch
 
 %global dyninst_base dyninst-%{version}
 %global testsuite_base testsuite-%{version}
@@ -88,10 +89,16 @@ making sure that dyninst works properly.
 %setup -q -n %{name}-%{version} -c
 %setup -q -T -D -a 1
 
+pushd %{testsuite_base}
 %patch1 -p1 -b .test12
 %patch2 -p1 -b .386
+popd
+
+pushd %{dyninst_base}
 %patch3 -p1 -b .dwarf
 %patch4 -p1 -b .tbb
+%patch5 -p1 -b .nullbuf
+popd
 
 # cotire seems to cause non-deterministic gcc errors
 # https://bugzilla.redhat.com/show_bug.cgi?id=1420551
@@ -200,7 +207,13 @@ find %{buildroot}%{_libdir}/dyninst/testsuite/ \
 %attr(644,root,root) %{_libdir}/dyninst/testsuite/*.a
 
 %changelog
-* Fri Apr 30 2021 Stan Cox <scox@redhat.com> - 11.0.0
+* Wed Jun 30 2021 Stan Cox <scox@redhat.com> - 11.0.0-3
+- Related: rhbz1965455
+
+* Mon Jun 28 2021 Stan Cox <scox@redhat.com> - 11.0.0-2
+- Related: rhbz1965455, rhbz1965501
+
+* Fri Apr 30 2021 Stan Cox <scox@redhat.com> - 11.0.0-1
 - Update to 11.0.0
 
 * Fri Nov 06 2020 Stan Cox <scox@redhat.com> - 10.2.1-2
