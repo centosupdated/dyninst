@@ -1,7 +1,7 @@
 Summary: An API for Run-time Code Generation
 License: LGPLv2+
 Name: dyninst
-Release: 4%{?dist}
+Release: 5%{?dist}
 URL: http://www.dyninst.org
 Version: 11.0.0
 ExclusiveArch: %{ix86} x86_64 ppc64le aarch64
@@ -14,6 +14,7 @@ Patch2: testsuite-11.0.0-386.patch
 Patch3: dyninst-11.0.0-dwarf.patch
 Patch4: dyninst-11.0.0-rosebc.patch
 Patch5: dyninst-11.0.0-nullbuf.patch
+Patch6: dyninst-11.0.0-aarch64.patch
 
 %global dyninst_base dyninst-%{version}
 %global testsuite_base testsuite-%{version}
@@ -87,6 +88,7 @@ pushd %{dyninst_base}
 %patch3 -p1 -b .dwarf
 %patch4 -p1 -b .rosebc
 %patch5 -p1 -b .nullbuf
+%patch6 -p1 -b .aarch64
 popd
 
 # cotire seems to cause non-deterministic gcc errors
@@ -191,6 +193,9 @@ find %{buildroot}%{_libdir}/dyninst/testsuite/ \
 %attr(644,root,root) %{_libdir}/dyninst/testsuite/*.a
 
 %changelog
+* Mon Nov 01 2021 Stan Cox <scox@redhat.com> - 11.0.0-5
+- Related: rhbz1993578
+
 * Tue Aug 10 2021 Stan Cox <scox@redhat.com> - 11.0.0-4
 - Related: rhbz1991997
 
