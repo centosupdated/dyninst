@@ -2,22 +2,20 @@ Summary: An API for Run-time Code Generation
 License: LGPLv2+
 Name: dyninst
 Group: Development/Libraries
-Release: 3%{?dist}
+Release: 1%{?dist}
 URL: http://www.dyninst.org
-Version: 11.0.0
+Version: 12.1.0
 ExclusiveArch: %{ix86} x86_64 ppc64le aarch64
 
+%define __testsuite_version 12.1.0
 Source0: https://github.com/dyninst/dyninst/archive/v%{version}/dyninst-%{version}.tar.gz
-Source1: https://github.com/dyninst/testsuite/archive/%{version}/testsuite-%{version}.tar.gz
+Source1: https://github.com/dyninst/testsuite/archive/%{__testsuite_version}/testsuite-%{__testsuite_version}.tar.gz
 
-Patch1: testsuite-11.0.0-test12.patch
-Patch2: testsuite-11.0.0-386.patch
-Patch3: dyninst-11.0.0-dwarf.patch
-Patch4: dyninst-11.0.0-tbb.patch
-Patch5: dyninst-11.0.0-nullbuf.patch
+Patch1: dyninst-12.1.0-dwarf.patch
+Patch2: dyninst-12.1.0-tbb.patch
 
 %global dyninst_base dyninst-%{version}
-%global testsuite_base testsuite-%{version}
+%global testsuite_base testsuite-%{__testsuite_version}
 
 BuildRequires: gcc-c++
 BuildRequires: elfutils-devel
@@ -28,6 +26,8 @@ BuildRequires: binutils-devel
 BuildRequires: cmake
 BuildRequires: libtirpc-devel
 BuildRequires: tbb tbb-devel
+BuildRequires: tex-latex
+BuildRequires: make
 
 # Extra requires just for the testsuite
 BuildRequires: gcc-gfortran glibc-static libstdc++-static libxml2-devel
@@ -90,14 +90,11 @@ making sure that dyninst works properly.
 %setup -q -T -D -a 1
 
 pushd %{testsuite_base}
-%patch1 -p1 -b .test12
-%patch2 -p1 -b .386
 popd
 
 pushd %{dyninst_base}
-%patch3 -p1 -b .dwarf
-%patch4 -p1 -b .tbb
-%patch5 -p1 -b .nullbuf
+%patch1 -p1 -b .dwarf
+%patch2 -p1 -b .tbb
 popd
 
 # cotire seems to cause non-deterministic gcc errors
@@ -127,35 +124,37 @@ export CFLAGS CXXFLAGS LDFLAGS
  -DCMAKE_BUILD_TYPE=None \
  -DCMAKE_SKIP_RPATH:BOOL=YES \
  .
-%make_build
+%cmake_build
 
 # Hack to install dyninst nearby, so the testsuite can use it
-make DESTDIR=../install install
+DESTDIR="../install" %__cmake --install "%{__cmake_builddir}"
 find ../install -name '*.cmake' -execdir \
-  sed -i -e 's!%{_prefix}!../install&!' '{}' '+'
+  sed -i -e "s!%{_prefix}!$PWD/../install&!" '{}' '+'
 # cmake mistakenly looks for libtbb.so in the dyninst install dir
 sed -i '/libtbb.so/ s/".*usr/"\/usr/' $PWD/../install%{_libdir}/cmake/Dyninst/commonTargets.cmake
 
 cd ../%{testsuite_base}
+# testsuite build sometimes encounters dependency issues with -jN
+%define _smp_mflags -j1
 %cmake \
  -DDyninst_DIR:PATH=$PWD/../install%{_libdir}/cmake/Dyninst \
  -DINSTALL_DIR:PATH=%{_libdir}/dyninst/testsuite \
  -DCMAKE_BUILD_TYPE:STRING=Debug \
  -DCMAKE_SKIP_RPATH:BOOL=YES \
  .
-%make_build
+%cmake_build
 
 %install
 
 cd %{dyninst_base}
-%make_install
+%cmake_install
 
 # It doesn't install docs the way we want, so remove them.
 # We'll just grab the pdfs later, directly from the build dir.
 rm -v %{buildroot}%{_docdir}/*-%{version}.pdf
 
 cd ../%{testsuite_base}
-%make_install
+%cmake_install
 
 mkdir -p %{buildroot}/etc/ld.so.conf.d
 echo "%{_libdir}/dyninst" > %{buildroot}/etc/ld.so.conf.d/%{name}-%{_arch}.conf
@@ -207,6 +206,9 @@ find %{buildroot}%{_libdir}/dyninst/testsuite/ \
 %attr(644,root,root) %{_libdir}/dyninst/testsuite/*.a
 
 %changelog
+* Thu Apr 21 2022 Stan Cox <scox@redhat.com> - 12.1.0-1
+- Update to 12.1.0
+
 * Wed Jun 30 2021 Stan Cox <scox@redhat.com> - 11.0.0-3
 - Related: rhbz1965455
 
